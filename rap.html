@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAP — Reproduction Aloud Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#f2f7f2;--card:#fffffe;--ink:#1b4332;--ink2:#2d5a45;--ink3:#6b8c7a;
+      --pink:#ffc6c7;--pink-on:#ff6b8a;--yellow:#f4a318;
+    }
+    body{
+      font-family:'M PLUS Rounded 1c',sans-serif;
+      background:var(--bg);color:var(--ink);
+      padding:20px 16px 40px;min-height:100vh;
+      max-width:480px;margin:0 auto;
+    }
+    .hd{margin-bottom:20px;}
+    .hd-title{font-size:22px;font-weight:800;}
+    .hd-sub{font-size:11px;color:var(--ink3);margin-top:3px;}
+    .sec-label{font-size:9px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;}
+
+    .material-card{background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:opacity .15s;}
+    .material-card:active{opacity:.8;}
+    .mat-title{font-size:13px;font-weight:800;}
+    .mat-meta{font-size:10px;color:var(--ink3);margin-top:3px;}
+    .mat-right{display:flex;align-items:center;gap:8px;}
+    .chunk-count{font-size:10px;font-weight:700;background:var(--bg);border-radius:20px;padding:3px 9px;color:var(--ink2);}
+    .arrow{font-size:18px;color:var(--ink3);}
+    .add-btn{width:100%;padding:13px;border:none;border-radius:12px;background:var(--yellow);font-family:inherit;font-size:12px;font-weight:800;color:var(--card);cursor:pointer;margin-top:4px;}
+
+    #screen-practice{display:none;}
+    .back-btn{font-size:11px;font-weight:800;color:var(--ink3);background:none;border:none;font-family:inherit;cursor:pointer;padding:0;margin-bottom:16px;}
+
+    .progress-wrap{margin-bottom:16px;}
+    .progress-info{display:flex;justify-content:space-between;font-size:10px;color:var(--ink3);font-weight:700;margin-bottom:6px;}
+    .progress-bg{height:6px;background:var(--card);border-radius:3px;overflow:hidden;}
+    .progress-fill{height:100%;border-radius:3px;background:var(--yellow);transition:width .4s ease;}
+
+    .chunk-card{background:var(--card);border-radius:14px;padding:18px;margin-bottom:10px;}
+    .chunk-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+    .chunk-label{font-size:9px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.7px;}
+    .toggle-btn{font-size:10px;font-weight:800;color:var(--ink2);background:var(--bg);border:none;border-radius:20px;padding:3px 10px;cursor:pointer;font-family:inherit;}
+    .chunk-text{font-size:15px;font-weight:700;line-height:1.75;transition:opacity .15s;}
+    .chunk-text.hidden{opacity:0;user-select:none;}
+    .chunk-hint{font-size:11px;color:var(--ink3);margin-top:8px;font-style:italic;}
+
+    .speech-card{background:var(--card);border-radius:14px;padding:18px;margin-bottom:14px;}
+    .speech-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+    .speech-label{font-size:9px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.7px;}
+    .clear-btn{font-size:10px;font-weight:800;color:var(--ink3);background:none;border:none;cursor:pointer;font-family:inherit;}
+    .transcript-wrap{min-height:56px;}
+    .t-item{font-size:14px;font-weight:500;line-height:1.7;padding:5px 0;border-bottom:1px solid var(--bg);}
+    .t-item:last-child{border-bottom:none;}
+    .t-interim{color:var(--ink3);font-style:italic;}
+    .t-empty{font-size:12px;color:var(--ink3);font-style:italic;}
+
+    .mic-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:14px;}
+    .mic-btn{
+      width:72px;height:72px;border-radius:50%;border:none;
+      background:var(--pink);cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      transition:transform .1s;
+    }
+    .mic-btn:active{transform:scale(.94);}
+    .mic-status{font-size:10px;font-weight:800;color:var(--ink3);min-height:14px;}
+
+    .next-btn{width:100%;padding:13px;border:none;border-radius:12px;background:var(--yellow);font-family:inherit;font-size:12px;font-weight:800;color:var(--card);cursor:pointer;}
+
+    .done-card{background:var(--yellow);border-radius:14px;padding:24px 18px;text-align:center;display:none;}
+    .done-title{font-size:20px;font-weight:800;color:var(--card);margin-bottom:6px;}
+    .done-sub{font-size:12px;color:var(--card);opacity:.85;margin-bottom:16px;}
+    .done-btn{background:var(--ink);color:var(--card);border:none;border-radius:10px;padding:12px 24px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;margin:4px;}
+    .done-btn2{background:var(--card);color:var(--ink);border:none;border-radius:10px;padding:12px 24px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;margin:4px;}
+
+    .no-support{background:#fff3cd;border-radius:10px;padding:12px 14px;font-size:11px;color:#856404;display:none;margin-bottom:12px;line-height:1.6;}
+  </style>
+</head>
+<body>
+
+<!-- LIST SCREEN -->
+<div id="screen-list">
+  <div class="hd">
+    <div class="hd-title">RAP</div>
+    <div class="hd-sub">Reproduction Aloud Project</div>
+  </div>
+  <div class="sec-label">Materials</div>
+  <div class="material-card" onclick="startPractice(0)">
+    <div><div class="mat-title">The Rosie Project — Ch.3</div><div class="mat-meta">Novel · last practiced yesterday</div></div>
+    <div class="mat-right"><div class="chunk-count">5 chunks</div><div class="arrow">›</div></div>
+  </div>
+  <div class="material-card" onclick="startPractice(1)">
+    <div><div class="mat-title">What's The Juice — ep.82</div><div class="mat-meta">Podcast · last practiced 3 days ago</div></div>
+    <div class="mat-right"><div class="chunk-count">4 chunks</div><div class="arrow">›</div></div>
+  </div>
+  <div class="material-card" onclick="startPractice(2)">
+    <div><div class="mat-title">Hidden Brain — latest</div><div class="mat-meta">Podcast · not practiced yet</div></div>
+    <div class="mat-right"><div class="chunk-count">4 chunks</div><div class="arrow">›</div></div>
+  </div>
+  <button class="add-btn">+ Add new material</button>
+</div>
+
+<!-- PRACTICE SCREEN -->
+<div id="screen-practice">
+  <button class="back-btn" onclick="goBack()">‹ Back</button>
+
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="mat-title-label">—</span>
+      <span id="progress-label">—</span>
+    </div>
+    <div class="progress-bg"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="chunk-card" id="chunk-card">
+    <div class="chunk-top">
+      <div class="chunk-label">Chunk</div>
+      <button class="toggle-btn" id="toggle-btn" onclick="toggleVis()">Hide</button>
+    </div>
+    <div class="chunk-text" id="chunk-text">—</div>
+    <div class="chunk-hint" id="chunk-hint"></div>
+  </div>
+
+  <div class="speech-card" id="speech-card">
+    <div class="speech-top">
+      <div class="speech-label">Your reproduction</div>
+      <button class="clear-btn" onclick="clearT()">Clear</button>
+    </div>
+    <div class="transcript-wrap" id="twrap">
+      <div class="t-empty">Press the mic and speak...</div>
+    </div>
+  </div>
+
+  <div class="no-support" id="no-support">
+    ⚠️ Speech recognition requires HTTPS.<br>
+    Please upload to GitHub Pages to use the microphone.<br>
+    <strong>file:// では動きません。</strong>
+  </div>
+
+  <div class="mic-wrap" id="mic-wrap">
+    <button class="mic-btn" id="mic-btn" onclick="toggleMic()">
+      <svg width="30" height="30" viewBox="0 0 28 28" fill="none" id="mic-svg">
+        <rect x="4"  y="11" width="3" height="6"  rx="1.5" fill="#1b4332"/>
+        <rect x="9"  y="7"  width="3" height="14" rx="1.5" fill="#1b4332"/>
+        <rect x="14" y="4"  width="3" height="20" rx="1.5" fill="#1b4332"/>
+        <rect x="19" y="7"  width="3" height="14" rx="1.5" fill="#1b4332"/>
+        <rect x="24" y="11" width="3" height="6"  rx="1.5" fill="#1b4332"/>
+      </svg>
+    </button>
+    <div class="mic-status" id="mic-status"></div>
+  </div>
+
+  <button class="next-btn" id="next-btn" onclick="nextChunk()">Next chunk →</button>
+
+  <div class="done-card" id="done-card">
+    <div class="done-title">All done!</div>
+    <div class="done-sub" id="done-sub"></div>
+    <div>
+      <button class="done-btn" onclick="restartPractice()">Repeat</button>
+      <button class="done-btn2" onclick="goBack()">Back to list</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const materials = [
+  { title: "The Rosie Project — Ch.3", chunks: [
+    { text: "I have a 'Don't Like' list.", hint: "Don introduces his system" },
+    { text: "She has already violated three items on it.", hint: "About Rosie" },
+    { text: "Turning up late.", hint: "Violation #1" },
+    { text: "Changing plans at the last minute.", hint: "Violation #2" },
+    { text: "I had allocated a twelve-minute tolerance window, which had now elapsed by four minutes.", hint: "Don waiting" }
+  ]},
+  { title: "What's The Juice — ep.82", chunks: [
+    { text: "Healing isn't linear.", hint: "Alia's key point" },
+    { text: "You don't just get better and stay better.", hint: "Continuation" },
+    { text: "There's a difference between being positive and being honest.", hint: "Yoni's observation" },
+    { text: "We've been confusing the two for a long time.", hint: "Continuation" }
+  ]},
+  { title: "Hidden Brain — latest", chunks: [
+    { text: "Our attention is constantly being pulled, shaped, and stolen.", hint: "Host intro" },
+    { text: "Even brief interruptions — as short as three seconds — significantly increased errors.", hint: "Study finding" },
+    { text: "What we call multitasking is really just task-switching.", hint: "Key reframe" },
+    { text: "Every switch comes with a cost.", hint: "Punchline" }
+  ]}
+];
+
+let curMat = 0, curChunk = 0, visOn = true, recording = false, finals = [];
+
+// Speech Recognition setup
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+const isHTTPS = location.protocol === 'https:' || location.hostname === 'localhost';
+
+if (!SR || !isHTTPS) {
+  document.getElementById('no-support').style.display = 'block';
+  if (!isHTTPS) document.getElementById('mic-wrap').style.opacity = '0.3';
+} else {
+  rec = new SR();
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.lang = 'en-US';
+
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finals.push(e.results[i][0].transcript.trim());
+      else interim += e.results[i][0].transcript;
+    }
+    renderT(interim);
+  };
+  rec.onerror = e => {
+    if (e.error === 'not-allowed') setStatus('Microphone access denied.');
+    else if (e.error !== 'no-speech') setStatus('Error: ' + e.error);
+    stopMic();
+  };
+  rec.onend = () => { if (recording) rec.start(); };
+}
+
+function setBars(color) {
+  document.querySelectorAll('#mic-svg rect').forEach(r => r.setAttribute('fill', color));
+}
+function renderT(interim) {
+  const w = document.getElementById('twrap');
+  w.innerHTML = '';
+  finals.forEach(t => {
+    const d = document.createElement('div');
+    d.className = 't-item'; d.textContent = t; w.appendChild(d);
+  });
+  if (interim) {
+    const d = document.createElement('div');
+    d.className = 't-item t-interim'; d.textContent = interim; w.appendChild(d);
+  }
+  if (!finals.length && !interim) {
+    const e = document.createElement('div');
+    e.className = 't-empty'; e.textContent = 'Press the mic and speak...'; w.appendChild(e);
+  }
+}
+function clearT() { finals = []; renderT(''); }
+function setStatus(m) { document.getElementById('mic-status').textContent = m; }
+
+function toggleMic() {
+  if (!rec) return;
+  recording ? stopMic() : startMic();
+}
+function startMic() {
+  recording = true;
+  try { rec.start(); } catch(e) {}
+  setBars('#ff6b8a');
+  setStatus('Recording...');
+}
+function stopMic() {
+  recording = false;
+  if (rec) try { rec.stop(); } catch(e) {}
+  setBars('#1b4332');
+  setStatus('');
+}
+
+function startPractice(idx) {
+  curMat = idx; curChunk = 0; visOn = true;
+  document.getElementById('screen-list').style.display = 'none';
+  document.getElementById('screen-practice').style.display = 'block';
+  document.getElementById('done-card').style.display = 'none';
+  document.getElementById('chunk-card').style.display = 'block';
+  document.getElementById('speech-card').style.display = 'block';
+  document.getElementById('mic-wrap').style.display = 'flex';
+  document.getElementById('next-btn').style.display = 'block';
+  clearT(); showChunk();
+}
+function showChunk() {
+  stopMic(); clearT();
+  const mat = materials[curMat];
+  const chunk = mat.chunks[curChunk];
+  const total = mat.chunks.length;
+  document.getElementById('mat-title-label').textContent = mat.title;
+  document.getElementById('progress-label').textContent = (curChunk + 1) + ' / ' + total;
+  document.getElementById('progress-fill').style.width = ((curChunk + 1) / total * 100) + '%';
+  document.getElementById('chunk-text').textContent = chunk.text;
+  document.getElementById('chunk-hint').textContent = chunk.hint;
+  visOn = true;
+  document.getElementById('chunk-text').classList.remove('hidden');
+  document.getElementById('toggle-btn').textContent = 'Hide';
+}
+function toggleVis() {
+  visOn = !visOn;
+  document.getElementById('chunk-text').classList.toggle('hidden', !visOn);
+  document.getElementById('toggle-btn').textContent = visOn ? 'Hide' : 'Show';
+}
+function nextChunk() {
+  stopMic();
+  const mat = materials[curMat];
+  curChunk++;
+  if (curChunk >= mat.chunks.length) {
+    document.getElementById('chunk-card').style.display = 'none';
+    document.getElementById('speech-card').style.display = 'none';
+    document.getElementById('mic-wrap').style.display = 'none';
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('done-card').style.display = 'block';
+    document.getElementById('done-sub').textContent = 'You worked through all ' + mat.chunks.length + ' chunks.';
+    document.getElementById('progress-fill').style.width = '100%';
+    document.getElementById('progress-label').textContent = mat.chunks.length + ' / ' + mat.chunks.length;
+  } else { showChunk(); }
+}
+function restartPractice() {
+  curChunk = 0;
+  document.getElementById('done-card').style.display = 'none';
+  document.getElementById('chunk-card').style.display = 'block';
+  document.getElementById('speech-card').style.display = 'block';
+  document.getElementById('mic-wrap').style.display = 'flex';
+  document.getElementById('next-btn').style.display = 'block';
+  showChunk();
+}
+function goBack() {
+  stopMic();
+  document.getElementById('screen-practice').style.display = 'none';
+  document.getElementById('screen-list').style.display = 'block';
+}
+</script>
+</body>
+</html>
